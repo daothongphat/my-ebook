@@ -1,151 +1,199 @@
-# 📚 eBook Builder
+# BookForge - eBook Creator
 
-A modern web app for creating professional eBooks. Build beautiful books with Markdown support, convert to PDF, and export in multiple formats.
+🚀 Công cụ xuất bản sách chuyên nghiệp với React + TypeScript + Tailwind CSS
 
-## Features
+## 🎯 Tính Năng
 
-✨ **Easy to Use**
-- 3-step wizard: Content → Preview → Export
-- Drag-and-drop file upload
-- Support for Markdown formatting
+### 1️⃣ Bước 1: Thông Tin Sách
+- Nhập tiêu đề sách và tên tác giả
+- Tải logo và ảnh bìa
+- Viết mô tả sách
+- Giới thiệu tác giả
 
-📝 **Rich Content**
-- Add multiple chapters
-- Upload DOCX/TXT files
-- Auto-parse and format content
+### 2️⃣ Bước 2: Nội Dung Chương
+- Thêm chương mới hoặc tải file (.md, .docx)
+- Chỉnh sửa nội dung chương
+- **Dịch Việt → Anh** bằng Google Translate API
+- Sắp xếp lại thứ tự chương
 
-📊 **Export Formats**
-- PDF (best for printing)
-- HTML (editable)
-- Print-ready preview
+### 3️⃣ Bước 3: Xem Trước
+- Xem trước sách với định dạng cuối cùng
+- Tùy chỉnh kích thước font
+- Kiểm tra bố cục trước khi xuất
 
-🌍 **Multilingual**
-- Support for Vietnamese & English
-- Easy to extend for other languages
+### 4️⃣ Bước 4: Xuất File
+- **Xuất PDF** - Với tùy chọn kích thước trang (A4, Letter, A5)
+- **Xuất HTML** - Để đọc trên web
+- **Xuất JSON** - Lưu cấu trúc sách
+- Tùy chọn: Bao gồm mục lục, tiểu sử tác giả, số trang
 
-## Getting Started
+## 📦 Công Nghệ
+
+- **Frontend**: React 18 + TypeScript
+- **Styling**: Tailwind CSS + @tailwindcss/typography
+- **State Management**: Zustand
+- **File Parsing**: Mammoth (DOCX), Marked (Markdown)
+- **PDF Export**: html2pdf.js
+- **Translation**: Google Translate API via Supabase Edge Functions
+- **Build Tool**: Vite
+
+## 🚀 Cài Đặt
 
 ### Prerequisites
 - Node.js 16+
-- npm or yarn
+- npm hoặc yarn
 
-### Installation
-
+### Bước 1: Clone Repository
 ```bash
-# Clone the repository
 git clone https://github.com/daothongphat/my-ebook.git
 cd my-ebook
+```
 
-# Install dependencies
+### Bước 2: Cài Đặt Dependencies
+```bash
 npm install
+```
 
-# Start development server
+### Bước 3: Cấu Hình Environment (Tùy Chọn)
+Tạo file `.env.local` để sử dụng Google Translate API:
+```env
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_anon_key
+VITE_GOOGLE_TRANSLATE_API_KEY=your_api_key
+```
+
+### Bước 4: Chạy Development Server
+```bash
 npm run dev
 ```
 
-The app will open at `http://localhost:5173`
+Ứng dụng sẽ mở tại `http://localhost:3000`
 
-### Build for Production
+## 📖 Cách Sử Dụng
 
-```bash
-npm run build
-```
+### Tạo Sách Mới
 
-This creates a `dist` folder ready to deploy.
+1. **Nhập Thông Tin**
+   - Điền tiêu đề sách, tên tác giả
+   - Tải logo và ảnh bìa (tùy chọn)
+   - Viết mô tả và tiểu sử tác giả
 
-## Usage
+2. **Thêm Nội Dung**
+   - Tạo chương mới hoặc tải file
+   - Hỗ trợ định dạng: `.md` (Markdown) và `.docx` (Word)
+   - Chỉnh sửa nội dung trong editor
+   - Dịch nội dung sang tiếng Anh (nếu cần)
 
-1. **Step 1: Content**
-   - Fill in book metadata (title, author, description)
-   - Add chapters by typing or uploading files
-   - Support for DOCX and TXT formats
+3. **Xem Trước**
+   - Kiểm tra giao diện sách
+   - Điều chỉnh kích thước font
 
-2. **Step 2: Preview**
-   - See how your book looks
-   - Make final edits if needed
+4. **Xuất File**
+   - Chọn định dạng (PDF, HTML, JSON)
+   - Cấu hình tùy chọn xuất
+   - Tải file xuống
 
-3. **Step 3: Export**
-   - Export to PDF
-   - Export to HTML
-   - Print preview
-
-## Deployment
-
-### Deploy to Vercel (Recommended)
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-```
-
-Then point your domain `daothongphat.io.vn` to Vercel:
-1. Go to Vercel dashboard
-2. Select your project
-3. Add custom domain
-4. Update DNS records (follow Vercel's guide)
-
-### Deploy to Other Platforms
-
-```bash
-# Build the project
-npm run build
-
-# Upload the `dist` folder to:
-# - Netlify
-# - GitHub Pages
-# - Any static hosting
-```
-
-## Project Structure
+## 📂 Cấu Trúc Thư Mục
 
 ```
 src/
-├── App.tsx                 # Main app
-├── types.ts               # TypeScript interfaces
-├── index.css              # Styles with Tailwind
+├── components/
+│   ├── MetadataForm.tsx      # Thông tin sách
+│   ├── ChapterInput.tsx      # Nội dung chương
+│   ├── BookPreview.tsx       # Xem trước
+│   └── ExportPanel.tsx       # Xuất file
 ├── lib/
-│   └── bookUtils.ts       # Utility functions
-└── components/
-    ├── MetadataForm.tsx   # Book info form
-    ├── ChapterInput.tsx   # Chapter management
-    ├── BookPreview.tsx    # Preview view
-    └── ExportPanel.tsx    # Export options
+│   └── bookUtils.ts          # Utility functions
+├── App.tsx                   # Main app
+├── types.ts                  # TypeScript interfaces
+├── store.ts                  # Zustand store
+├── main.tsx                  # Entry point
+└── index.css                 # Global styles
 ```
 
-## Technologies
+## 🔧 Build
 
-- **React 18** - UI framework
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Styling
-- **Vite** - Build tool
-- **Marked** - Markdown parsing
-- **Mammoth** - DOCX parsing
-- **html2pdf.js** - PDF export
+```bash
+npm run build
+```
 
-## Roadmap
+Output: `dist/` folder
 
-- [ ] Cloud storage integration
-- [ ] Collaboration features
-- [ ] Template library
-- [ ] Custom fonts
-- [ ] More export formats (EPUB, Mobi)
-- [ ] Translation API integration
+## 📝 Format Hỗ Trợ
 
-## Contributing
+### Input
+- **Markdown (.md)**: Hỗ trợ tiêu đề h1-h6, đoạn văn, danh sách, code blocks
+- **Word (.docx)**: Được chuyển đổi tự động
 
-Pull requests are welcome! For major changes, please open an issue first.
+### Output
+- **PDF**: A4, Letter, A5 sizes
+- **HTML**: Tự chứa, có thể mở bằng browser
+- **JSON**: Cấu trúc sách dạng JSON
 
-## License
+## 🌍 Dịch Tự Động
 
-MIT License - feel free to use this project for personal or commercial use.
+### Cấu hình Google Translate
 
-## Support
+1. Tạo tài khoản Google Cloud
+2. Enable Google Translate API
+3. Tạo API key
+4. Cấu hình trong Supabase Edge Function hoặc `.env.local`
 
-For issues and questions, please create an issue on GitHub.
+## 🎨 Tùy Chỉnh Giao Diện
+
+### Thay đổi màu sắc
+Chỉnh sửa `tailwind.config.js`:
+```js
+colors: {
+  primary: '#your-color',
+}
+```
+
+### Thay đổi font
+Chỉnh sửa `src/index.css`:
+```css
+body {
+  font-family: 'Your Font', sans-serif;
+}
+```
+
+## 🐛 Troubleshooting
+
+### PDF export không hoạt động
+- Đảm bảo `html2pdf.js` được load từ CDN
+- Thêm vào `index.html`:
+```html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+```
+
+### Translation không hoạt động
+- Kiểm tra Google Translate API key
+- Đảm bảo Supabase Edge Function được deploy
+
+### File upload không hoạt động
+- Kiểm tra browser console
+- Đảm bảo file size < 10MB
+
+## 📄 License
+
+MIT License - Xem LICENSE file
+
+## 👨‍💻 Author
+
+**Đạo Thông Phát** - [GitHub](https://github.com/daothongphat)
+
+## 🤝 Đóng Góp
+
+Chào mừng pull requests! 🎉
+
+## 📞 Liên Hệ
+
+Có vấn đề? Mở GitHub Issue hoặc liên hệ trực tiếp.
+
+## 🙏 Cảm Ơn
+
+Cảm ơn các thư viện và framework mã nguồn mở!
 
 ---
 
-Made with ❤️ by eBook Builder
+**Happy Writing! 📚✨**
