@@ -1,120 +1,174 @@
-import React, { useState } from 'react';
-import { BookData } from '../types';
-import { generateBookFilename } from '../lib/bookUtils';
-import html2pdf from 'html2pdf.js';
+import { useState } from 'react';
+import { Download, Settings } from 'lucide-react';
+import { useBookStore } from '../store';
+import { generateBookHtml, exportToPdf, exportToHtml, exportToJson } from '../lib/bookUtils';
 
-interface ExportPanelProps {
-  book: BookData;
-  bookContent: HTMLElement | null;
-}
-
-export default function ExportPanel({ book, bookContent }: ExportPanelProps) {
+export function ExportPanel() {
+  const { book, exportOptions, updateExportOptions } = useBookStore();
   const [isExporting, setIsExporting] = useState(false);
+  const [exportFormat, setExportFormat] = useState<'pdf' | 'html' | 'json'>('pdf');
 
-  const exportPdf = async () => {
-    if (!bookContent) {
-      alert('Book content not found');
-      return;
-    }
-
+  const handleExport = async () => {
     setIsExporting(true);
     try {
-      const filename = generateBookFilename(book.metadata.title, 'pdf');
+      const filename = book.metadata.title || 'my-ebook';
+      const html = await generateBookHtml(book.metadata, book.chapters, exportOptions);
 
-      const opt = {
-        margin: 10,
-        filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2 },
-        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' },
-      };
-
-      html2pdf().set(opt).from(bookContent).save();
+      switch (exportFormat) {
+        case 'pdf':
+          await exportToPdf(html, filename, exportOptions);
+          break;
+        case 'html':
+          exportToHtml(html, filename);
+          break;
+        case 'json':
+          exportToJson(book, filename);
+          break;
+      }
     } catch (error) {
-      console.error('Error exporting PDF:', error);
-      alert('Error exporting PDF');
+      console.error('Export error:', error);
+      alert('Lỗi khi xuất file');
     } finally {
       setIsExporting(false);
     }
   };
 
-  const exportHtml = () => {
-    if (!bookContent) {
-      alert('Book content not found');
-      return;
-    }
-
-    const filename = generateBookFilename(book.metadata.title, 'html');
-    const element = document.createElement('a');
-    element.setAttribute(
-      'href',
-      'data:text/html;charset=utf-8,' + encodeURIComponent(bookContent.outerHTML)
-    );
-    element.setAttribute('download', filename);
-    element.style.display = 'none';
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-  };
-
-  const printBook = () => {
-    if (!bookContent) {
-      alert('Book content not found');
-      return;
-    }
-
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(bookContent.outerHTML);
-      printWindow.document.close();
-      setTimeout(() => printWindow.print(), 250);
-    }
-  };
-
   return (
-    <div className="bg-white rounded-lg shadow-lg p-8 max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">Export Book</h2>
+    <div className="w-full max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+      <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+        <Download className="w-8 h-8" />
+        Xuất File
+      </h2>
 
-      <div className="space-y-4">
-        <div className="p-4 bg-gray-50 rounded-lg">
-          <h3 className="font-semibold mb-2">📚 {book.metadata.title}</h3>
-          <p className="text-sm text-gray-600">by {book.metadata.author}</p>
-          <p className="text-sm text-gray-600 mt-1">
-            {book.chapters.length} chapter{book.chapters.length !== 1 ? 's' : ''}
-          </p>
+      <div className="space-y-6">
+        {/* Export Format */}
+        <div>
+          <label className="block text-sm font-semibold mb-3">Định Dạng Xuất</label>
+          <div className="grid grid-cols-3 gap-4">
+            {[
+              { value: 'pdf' as const, label: 'PDF' },
+              { value: 'html' as const, label: 'HTML' },
+              { value: 'json' as const, label: 'JSON' },
+            ].map((format) => (
+              <button
+                key={format.value}
+                onClick={() => setExportFormat(format.value)}
+                className={`p-3 rounded-lg font-semibold transition ${
+                  exportFormat === format.value
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
+                }`}
+              >
+                {format.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <button
-          onClick={exportPdf}
-          disabled={isExporting}
-          className="w-full px-6 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 disabled:bg-gray-400 transition"
-        >
-          {isExporting ? 'Exporting...' : '📄 Export to PDF'}
-        </button>
+        {/* Export Options */}
+        <div className="p-4 bg-gray-50 rounded-lg space-y-4">
+          <h3 className="font-semibold flex items-center gap-2">
+            <Settings className="w-5 h-5" />
+            Tùy Chọn Xuất
+          </h3>
 
-        <button
-          onClick={exportHtml}
-          className="w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition"
-        >
-          💾 Export to HTML
-        </button>
+          {/* Table of Contents */}
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={exportOptions.includeTableOfContents}
+              onChange={(e) =>
+                updateExportOptions({ includeTableOfContents: e.target.checked })
+              }
+              className="w-4 h-4"
+            />
+            <span>Bao gồm Mục Lục</span>
+          </label>
 
+          {/* Author Bio */}
+          <label className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={exportOptions.includeAuthorBio}
+              onChange={(e) =>
+                updateExportOptions({ includeAuthorBio: e.target.checked })
+              }
+              className="w-4 h-4"
+            />
+            <span>Bao gồm Tiểu Sử Tác Giả</span>
+          </label>
+
+          {/* Page Numbers */}
+          {exportFormat === 'pdf' && (
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                checked={exportOptions.includePageNumbers}
+                onChange={(e) =>
+                  updateExportOptions({ includePageNumbers: e.target.checked })
+                }
+                className="w-4 h-4"
+              />
+              <span>Bao gồm Số Trang</span>
+            </label>
+          )}
+
+          {/* Font Size */}
+          <div>
+            <label className="block text-sm font-semibold mb-2">Kích Thước Font</label>
+            <select
+              value={exportOptions.fontSize}
+              onChange={(e) =>
+                updateExportOptions({
+                  fontSize: e.target.value as 'small' | 'medium' | 'large',
+                })
+              }
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+            >
+              <option value="small">Nhỏ (12px)</option>
+              <option value="medium">Vừa (16px)</option>
+              <option value="large">Lớn (20px)</option>
+            </select>
+          </div>
+
+          {/* Page Size */}
+          {exportFormat === 'pdf' && (
+            <div>
+              <label className="block text-sm font-semibold mb-2">Kích Thước Trang</label>
+              <select
+                value={exportOptions.pageSize}
+                onChange={(e) =>
+                  updateExportOptions({
+                    pageSize: e.target.value as 'a4' | 'letter' | 'a5',
+                  })
+                }
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+              >
+                <option value="a4">A4</option>
+                <option value="letter">Letter</option>
+                <option value="a5">A5</option>
+              </select>
+            </div>
+          )}
+        </div>
+
+        {/* Export Button */}
         <button
-          onClick={printBook}
-          className="w-full px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition"
+          onClick={handleExport}
+          disabled={isExporting || book.chapters.length === 0}
+          className="w-full py-3 px-4 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 disabled:bg-gray-400 flex items-center justify-center gap-2"
         >
-          🖨️ Print Book
+          <Download className="w-5 h-5" />
+          {isExporting ? 'Đang Xuất...' : `Xuất ${exportFormat.toUpperCase()}`}
         </button>
       </div>
 
-      <div className="mt-6 p-4 bg-blue-50 rounded-lg text-sm text-blue-800">
-        <p className="font-semibold mb-2">💡 Tips:</p>
-        <ul className="list-disc list-inside space-y-1">
-          <li>PDF format is best for sharing and printing</li>
-          <li>HTML format allows further editing</li>
-          <li>Print preview lets you check before printing</li>
-        </ul>
-      </div>
+      {/* Validation */}
+      {book.chapters.length === 0 && (
+        <div className="mt-4 p-3 bg-yellow-50 text-yellow-800 rounded-lg text-sm">
+          ⚠️ Vui lòng thêm ít nhất một chương trước khi xuất.
+        </div>
+      )}
     </div>
   );
 }
